@@ -26,6 +26,13 @@ def _require_boto3() -> None:
         sys.exit(1)
 
 
+def _env_truthy(name: str, default: bool = True) -> bool:
+    raw = os.environ.get(name)
+    if raw is None:
+        return default
+    return raw.strip().lower() not in ("0", "false", "no", "off")
+
+
 def build_s3_client():
     _require_boto3()
 
@@ -34,6 +41,7 @@ def build_s3_client():
     secret_key = os.environ.get("S3_SECRET_ACCESS_KEY")
     region = os.environ.get("S3_REGION")
     endpoint_url = os.environ.get("S3_ENDPOINT_URL")
+    verify_ssl = _env_truthy("S3_VERIFY_SSL", default=True)
 
     if access_key and secret_key:
         session_kwargs["aws_access_key_id"] = access_key
@@ -42,7 +50,9 @@ def build_s3_client():
         session_kwargs["region_name"] = region
 
     session = boto3.session.Session(**session_kwargs)  # type: ignore[arg-type]
-    return session.client("s3", endpoint_url=endpoint_url)
+    if not verify_ssl:
+        print("WARNING: S3_VERIFY_SSL is disabled; TLS certificate verification is off.", file=sys.stderr)
+    return session.client("s3", endpoint_url=endpoint_url, verify=verify_ssl)
 
 
 def get_bucket_name() -> str:

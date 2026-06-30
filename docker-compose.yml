@@ -79,6 +79,7 @@ services:
       S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
       S3_REGION: ${S3_REGION:-}
       S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-}
+      S3_VERIFY_SSL: ${S3_VERIFY_SSL:-true}
       S3_PREFIX: ${S3_PREFIX:-}
     networks:
       - xwiki-network
